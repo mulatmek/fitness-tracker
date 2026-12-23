@@ -13,7 +13,14 @@ its own `fitness` schema, including `fitness.alembic_version`. Poker's
 `poker_night` schema is not changed. Backend/frontend ports are **8001/5174** so
 they do not conflict with poker's **8000/5173**.
 
-From the new project folder:
+If the existing poker database is stopped, start its service from this workspace:
+
+```sh
+cd /Users/mulatmekonen/Desktop/progrmming
+docker compose -f poker/docker-compose.yml up -d postgres
+```
+
+Then, from the new project folder:
 
 ```sh
 cd backend

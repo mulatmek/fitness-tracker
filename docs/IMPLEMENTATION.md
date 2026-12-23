@@ -12,7 +12,7 @@ is authorized or enabled.
 - [x] History, working-set metrics, goals, measurements, CSV/JSON exports
 - [x] Shared SQL metric view and transactional archive/delete function, dry run
 - [ ] Release gate: all critical acceptance scenarios verified end to end
-- [ ] Release gate: Docker production image verified
+- [x] Docker production image, SPA/API routing and restart persistence verified in CI
 - [ ] Real-data hosting access strategy approved
 - [ ] Production retention dry run, backup and schedule explicitly approved
 

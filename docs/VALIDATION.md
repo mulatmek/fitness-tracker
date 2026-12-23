@@ -4,13 +4,16 @@ Local checks performed on 2026-12-23 using synthetic data:
 
 | Check | Result |
 |---|---|
-| Python unit + PostgreSQL integration suite | 42 passed on isolated PostgreSQL |
+| Python unit + PostgreSQL integration suite | 44 passed in Linux CI; 42 in the initial local run |
 | Fresh migrations + repeated seed | Passed; one profile, 15 built-ins |
-| Alembic schema drift check | No new upgrade operations |
+| Alembic schema drift check | Passed in Linux CI, including a role named fitness |
 | Ruff, YAPF, Pylint, Mypy | Passed |
-| Frontend TypeScript + Vite production build | Passed |
+| Frontend TypeScript + Vite production build | Passed locally and in CI |
 | ESLint | Passed |
 | Vitest | 4 passed |
+| Playwright desktop + phone | 2 passed in Linux CI, including editing a completed set |
+| Production Docker image | Built and started successfully in Linux CI |
+| Container restart | Acknowledged profile update persisted; SPA deep links and API/asset 404s passed |
 | npm dependency audit during install | No known vulnerabilities reported |
 | OpenAPI-derived wire types | Generated and checked |
 | In-app browser smoke | Onboarding, navigation, manual exercise selection, completed set save, reload persistence, partial finalization and summary |
@@ -26,12 +29,11 @@ dates, historical frequency targets and recovery dry-run/duplicate-import refusa
 
 ## Remaining release gates
 
-- Standalone Playwright could not launch Chrome inside the Mac sandbox (Mach
-  bootstrap permission denied). An in-app-browser smoke check exercised the real
-  application as an alternative. Desktop and phone Playwright suites are committed
-  for Linux CI; a local launch failure is not reported as a passing automated run.
-- Docker daemon access was unavailable to this session. The production-image
-  build is included in CI. A local Docker build has not been claimed as passed.
+- Local standalone Playwright could not launch Chrome inside the Mac sandbox
+  (Mach bootstrap permission denied); the same desktop and phone suites passed
+  in Linux CI. The in-app browser also exercised the real local application.
+- Local Docker daemon access was blocked. The production image build, startup,
+  API/static behavior and restart persistence all passed in Linux CI.
 - A later load-smoke attempt encountered an unavailable local PostgreSQL server
   and received 503s. No successful latency/capacity claim is made from that run.
   Run a representative seeded-data performance test before a hosted release.
@@ -42,8 +44,8 @@ dates, historical frequency targets and recovery dry-run/duplicate-import refusa
   plan/quota checks are not configured or approved by this local implementation.
   No Render service or real-data public application deployment was created.
 
-The initial Linux CI run also passed all 42 application tests. Its following
-schema inspection check exposed a default-schema filtering issue specific to a
-database role named fitness. A regression test and filter correction are included
-in the next revision. Check the latest GitHub Actions result before releasing.
-The localhost server and PostgreSQL must remain running to use the preview.
+The full executable application at commit `5ddc159` passed
+[fitness-checks](https://github.com/mulatmek/fitness-tracker/actions/runs/51365182847).
+This includes the corrected migration search path, configured development test
+origin and completed-set editing regression. The local server and PostgreSQL
+must both be running to use the localhost preview. Nothing was deployed to Render.
