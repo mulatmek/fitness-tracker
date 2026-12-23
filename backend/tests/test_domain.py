@@ -8,6 +8,7 @@ from app.core.errors import DomainError
 from app.modules.domain import FIELDS, goal_progress, metrics, recommendation, validate_set
 from app.modules.exports import safe_cell
 from app.schemas import GoalInput, MeasurementInput, ProfileInput, SetInput
+from migrations.schema_filter import include_schema
 
 
 @pytest.mark.parametrize('mode,values', [
@@ -131,3 +132,11 @@ def test_profile_timezone_and_measurement_require_valid_values():
 def test_csv_formula_injection(value):
     assert safe_cell(value).startswith("'")
     assert safe_cell(20) == 20
+
+
+def test_schema_filter_handles_role_named_like_schema_without_reading_poker():
+    assert include_schema(None, 'schema', 'fitness')
+    assert include_schema('fitness', 'schema', 'public')
+    assert not include_schema(None, 'schema', 'public')
+    assert not include_schema('poker_night', 'schema', 'fitness')
+    assert not include_schema('public', 'schema', 'fitness')

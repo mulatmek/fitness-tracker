@@ -42,6 +42,8 @@ dates, historical frequency targets and recovery dry-run/duplicate-import refusa
   plan/quota checks are not configured or approved by this local implementation.
   No Render service or real-data public application deployment was created.
 
-The most recent complete PostgreSQL run preceded the final reporting/recovery
-hardening edits. Repeat the CI suite against the pushed revision before merging
-or releasing. The localhost server must remain running to use the in-app preview.
+The initial Linux CI run also passed all 42 application tests. Its following
+schema inspection check exposed a default-schema filtering issue specific to a
+database role named fitness. A regression test and filter correction are included
+in the next revision. Check the latest GitHub Actions result before releasing.
+The localhost server and PostgreSQL must remain running to use the preview.
