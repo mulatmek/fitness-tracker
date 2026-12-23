@@ -1,0 +1,60 @@
+name: fitness-checks
+on:
+  push:
+    branches: [main, work/phase-1]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: fitness
+          POSTGRES_PASSWORD: fitness
+          POSTGRES_DB: fitness_ci_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fitness -d fitness_ci_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://fitness:fitness@localhost:5432/fitness_ci_test
+      TEST_DATABASE_URL: postgresql+psycopg://fitness:fitness@localhost:5432/fitness_ci_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.14"
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend checks and real PostgreSQL tests
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check app tests
+          uv run yapf --diff --recursive app tests migrations
+          uv run pylint app
+          uv run mypy app
+          uv run python generate_types.py --check
+          uv run pytest -q
+          uv run alembic check
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm run test:unit
+      - name: Browser smoke tests
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Single-container production build
+        run: docker build -t fitness-tracker:ci .

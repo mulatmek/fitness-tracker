@@ -1,0 +1,12 @@
+.git
+.agents
+.claude
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.env*
+backups
+test-results
+playwright-report
