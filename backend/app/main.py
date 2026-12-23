@@ -37,6 +37,7 @@ async def request_context(request: Request, call_next):
         allowed = {str(request.base_url).rstrip('/')}
         if settings.app_env == 'development':
             allowed.update({'http://localhost:5174', 'http://127.0.0.1:5174'})
+            allowed.add(settings.frontend_origin)
         if origin and origin not in allowed:
             return error(request, 'origin_rejected', 'Use the application origin.', 403)
         length = request.headers.get('content-length', '0')

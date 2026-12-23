@@ -92,3 +92,9 @@ test("onboarding, set persistence, partial finish, theme and Hebrew on desktop a
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await request.delete("/api/v1/workouts/" + workoutUrl.split("/").at(-1));
 });
+
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) {
+    console.log((await page.locator("body").innerText()).slice(0, 4000));
+  }
+});

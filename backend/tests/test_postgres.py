@@ -354,3 +354,26 @@ def test_admin_recovery_is_validated_dry_run_and_rejects_duplicate_import(client
         assert len(db.scalars(select(m.Measurement)).all()) == 1
         with pytest.raises(Exception, match='fresh'):
             restore_backup(db, payload, apply=True)
+
+
+def test_configured_development_origin_is_allowed_and_untrusted_origin_is_rejected(
+        client, monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, 'frontend_origin', 'http://127.0.0.1:5184')
+    profile = {
+        'display_name': 'Demo',
+        'timezone': 'Asia/Jerusalem',
+        'theme': 'dark',
+        'language': 'en'
+    }
+    accepted = client.post('/api/v1/onboarding/complete',
+                           json=profile,
+                           headers={'Origin': 'http://127.0.0.1:5184'})
+    assert accepted.status_code == 200
+    rejected = client.patch('/api/v1/profile',
+                            json={
+                                **profile, 'display_name': 'Changed'
+                            },
+                            headers={'Origin': 'https://untrusted.example'})
+    assert rejected.status_code == 403
+    assert client.get('/api/v1/profile').json()['display_name'] == 'Demo'

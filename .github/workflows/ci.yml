@@ -57,4 +57,10 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:e2e
       - name: Single-container production build
-        run: docker build -t fitness-tracker:ci .
+        run: |
+          docker build -t fitness-tracker:ci .
+          trap 'docker rm -f fitness-ci >/dev/null 2>&1' EXIT
+          docker run -d --name fitness-ci --network host -e DATABASE_URL -e PORT=8012 fitness-tracker:ci
+          python backend/tests/container_smoke.py --write
+          docker restart fitness-ci
+          python backend/tests/container_smoke.py

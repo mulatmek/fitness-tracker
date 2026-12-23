@@ -28,7 +28,11 @@ export default defineConfig({
       command:
         "../backend/.venv/bin/uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8011",
       url: "http://127.0.0.1:8011/api/v1/ready",
-      env: { DATABASE_URL: database },
+      env: {
+        DATABASE_URL: database,
+        APP_ENV: "development",
+        FRONTEND_ORIGIN: "http://127.0.0.1:5184",
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },
