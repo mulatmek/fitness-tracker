@@ -2,6 +2,7 @@ import i18next from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
 import { createContext, useContext } from "react";
 const words: Record<string, string> = {
+  "Undo completion": "ביטול השלמת הסט",
   Overview: "סקירה",
   Programs: "תוכניות",
   Exercises: "תרגילים",
@@ -276,24 +277,22 @@ const english: Record<string, string> = {
   DROP: "Drop",
   FAILURE: "Failure",
 };
-void i18next
-  .use(initReactI18next)
-  .init({
-    lng: "en",
-    fallbackLng: "en",
-    keySeparator: false,
-    nsSeparator: false,
-    resources: {
-      en: {
-        translation: {
-          ...Object.fromEntries(Object.keys(words).map((k) => [k, k])),
-          ...english,
-        },
+void i18next.use(initReactI18next).init({
+  lng: "en",
+  fallbackLng: "en",
+  keySeparator: false,
+  nsSeparator: false,
+  resources: {
+    en: {
+      translation: {
+        ...Object.fromEntries(Object.keys(words).map((k) => [k, k])),
+        ...english,
       },
-      he: { translation: words },
     },
-    interpolation: { escapeValue: false },
-  });
+    he: { translation: words },
+  },
+  interpolation: { escapeValue: false },
+});
 export const LocaleContext = createContext<"en" | "he">("en");
 export function translate(key: string, language: string) {
   return language === "he" ? words[key] || key : english[key] || key;

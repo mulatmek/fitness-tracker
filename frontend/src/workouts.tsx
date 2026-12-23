@@ -591,7 +591,7 @@ function SetEditor({
         <button
           className={draft.completed ? "completed-button" : "primary"}
           disabled={status === "Saving…"}
-          onClick={() => save(!draft.completed)}
+          onClick={() => save(true)}
         >
           <Check size={18} />
           {t(draft.completed ? "Save set" : "Complete set")}
@@ -651,6 +651,11 @@ function SetEditor({
         >
           {t("Save set")}
         </button>
+        {draft.completed && (
+          <button disabled={status === "Saving…"} onClick={() => save(false)}>
+            {t("Undo completion")}
+          </button>
+        )}
       </details>
       {failure && (
         <>

@@ -29,6 +29,10 @@ test("onboarding, set persistence, partial finish, theme and Hebrew on desktop a
   await set.getByRole("spinbutton", { name: /^Reps/ }).fill("5");
   await set.getByRole("button", { name: "Complete set", exact: true }).click();
   await expect(set.locator(".save-status")).toHaveText("Saved");
+  await set.getByRole("spinbutton", { name: /^Reps/ }).fill("6");
+  await set.getByRole("button", { name: "Save set", exact: true }).click();
+  await expect(set.locator(".save-status")).toHaveText("Saved");
+  await expect(set).toHaveClass(/is-complete/);
   const workoutUrl = page.url();
   await page.reload();
   await expect(
@@ -36,7 +40,7 @@ test("onboarding, set persistence, partial finish, theme and Hebrew on desktop a
       .locator(".set-editor")
       .first()
       .getByRole("spinbutton", { name: /^Reps/ }),
-  ).toHaveValue("5");
+  ).toHaveValue("6");
   await expect(page.locator(".set-editor").first()).toHaveClass(/is-complete/);
   page.once("dialog", (dialog) => dialog.accept());
   await page
