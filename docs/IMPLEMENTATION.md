@@ -48,3 +48,9 @@ details, not data already deleted by retention. No offline/PWA/auth flow exists.
 
 This checklist is an implementation inventory, not a claim that unexecuted release
 gates passed. See VALIDATION.md for actual checks and outstanding limitations.
+
+Actual weight, distance and body fields validate to three decimal places, RPE to
+one, progression increments to two and goal targets to four. Excess precision
+is rejected before saving, so an acknowledged value cannot silently round in
+PostgreSQL. Wire measurements are JSON numbers; planned-target snapshots may
+retain decimal strings. All metric calculations remain on the server/database.

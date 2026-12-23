@@ -140,3 +140,17 @@ def test_schema_filter_handles_role_named_like_schema_without_reading_poker():
     assert not include_schema(None, 'schema', 'public')
     assert not include_schema('poker_night', 'schema', 'fitness')
     assert not include_schema('public', 'schema', 'fitness')
+
+
+def test_decimal_values_match_database_precision():
+    with pytest.raises(ValidationError):
+        SetInput(client_request_id=uuid4(), external_load_kg='12.3456')
+    with pytest.raises(ValidationError):
+        SetInput(client_request_id=uuid4(), distance_km='0.0001')
+    with pytest.raises(ValidationError):
+        SetInput(client_request_id=uuid4(), rpe='8.25')
+    with pytest.raises(ValidationError):
+        MeasurementInput(activity_date='2026-12-23', weight_kg='80.1234')
+    valid = SetInput(client_request_id=uuid4(), external_load_kg='12.345', rpe='8.5')
+    assert valid.external_load_kg == Decimal('12.345')
+    assert valid.rpe == Decimal('8.5')

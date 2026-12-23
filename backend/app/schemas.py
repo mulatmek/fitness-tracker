@@ -8,7 +8,10 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 
 Mode = Literal['WEIGHT_REPS', 'BODYWEIGHT_REPS', 'ADDED_WEIGHT_REPS', 'ASSISTED_REPS', 'TIMED',
                'DISTANCE_TIME', 'MOBILITY']
-Positive = Annotated[Decimal, Field(ge=0, le=100000, allow_inf_nan=False)]
+Positive = Annotated[Decimal, Field(ge=0, le=100000, allow_inf_nan=False, decimal_places=4)]
+Load = Annotated[Decimal, Field(ge=0, le=100000, allow_inf_nan=False, decimal_places=3)]
+Distance = Annotated[Decimal, Field(gt=0, le=2000, allow_inf_nan=False, decimal_places=3)]
+Effort = Annotated[Decimal, Field(ge=1, le=10, allow_inf_nan=False, decimal_places=1)]
 Name = Annotated[str, Field(min_length=1, max_length=120)]
 
 
@@ -43,7 +46,7 @@ class ExerciseInput(Strict):
     instructions: Annotated[str, Field(max_length=5000)] = ''
     notes: Annotated[str, Field(max_length=2000)] = ''
     video_url: HttpUrl | None = None
-    increment_kg: Annotated[Decimal, Field(gt=0, le=100)] = Decimal('2.5')
+    increment_kg: Annotated[Decimal, Field(gt=0, le=100, decimal_places=2)] = Decimal('2.5')
 
     @field_validator('video_url')
     @classmethod
@@ -54,14 +57,14 @@ class ExerciseInput(Strict):
 
 
 class SetValues(Strict):
-    external_load_kg: Positive | None = None
-    added_load_kg: Positive | None = None
-    assistance_kg: Positive | None = None
+    external_load_kg: Load | None = None
+    added_load_kg: Load | None = None
+    assistance_kg: Load | None = None
     reps: Annotated[int, Field(strict=True, ge=0, le=10000)] | None = None
     duration_sec: Annotated[int, Field(strict=True, ge=0, le=86400)] | None = None
-    distance_km: Annotated[Decimal, Field(gt=0, le=2000, allow_inf_nan=False)] | None = None
+    distance_km: Distance | None = None
     rest_sec: Annotated[int, Field(ge=0, le=3600)] | None = None
-    rpe: Annotated[Decimal, Field(ge=1, le=10, allow_inf_nan=False)] | None = None
+    rpe: Effort | None = None
     rir: Annotated[int, Field(ge=0, le=100)] | None = None
     notes: Annotated[str, Field(max_length=2000)] = ''
     set_type: Literal['NORMAL', 'WARMUP', 'DROP', 'FAILURE'] = 'NORMAL'
@@ -161,14 +164,14 @@ MEASUREMENT_FIELDS = ('weight_kg', 'body_fat_pct', 'waist_cm', 'chest_cm', 'left
 
 class MeasurementInput(Strict):
     activity_date: date
-    weight_kg: Annotated[Decimal, Field(gt=0, le=700)] | None = None
-    body_fat_pct: Annotated[Decimal, Field(gt=0, lt=100)] | None = None
-    waist_cm: Annotated[Decimal, Field(gt=0, le=400)] | None = None
-    chest_cm: Annotated[Decimal, Field(gt=0, le=400)] | None = None
-    left_arm_cm: Annotated[Decimal, Field(gt=0, le=200)] | None = None
-    right_arm_cm: Annotated[Decimal, Field(gt=0, le=200)] | None = None
-    left_leg_cm: Annotated[Decimal, Field(gt=0, le=200)] | None = None
-    right_leg_cm: Annotated[Decimal, Field(gt=0, le=200)] | None = None
+    weight_kg: Annotated[Decimal, Field(gt=0, le=700, decimal_places=3)] | None = None
+    body_fat_pct: Annotated[Decimal, Field(gt=0, lt=100, decimal_places=3)] | None = None
+    waist_cm: Annotated[Decimal, Field(gt=0, le=400, decimal_places=3)] | None = None
+    chest_cm: Annotated[Decimal, Field(gt=0, le=400, decimal_places=3)] | None = None
+    left_arm_cm: Annotated[Decimal, Field(gt=0, le=200, decimal_places=3)] | None = None
+    right_arm_cm: Annotated[Decimal, Field(gt=0, le=200, decimal_places=3)] | None = None
+    left_leg_cm: Annotated[Decimal, Field(gt=0, le=200, decimal_places=3)] | None = None
+    right_leg_cm: Annotated[Decimal, Field(gt=0, le=200, decimal_places=3)] | None = None
     notes: Annotated[str, Field(max_length=2000)] = ''
 
     @model_validator(mode='after')
