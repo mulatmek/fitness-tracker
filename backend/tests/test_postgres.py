@@ -1,6 +1,7 @@
 import os
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -377,3 +378,16 @@ def test_configured_development_origin_is_allowed_and_untrusted_origin_is_reject
                             headers={'Origin': 'https://untrusted.example'})
     assert rejected.status_code == 403
     assert client.get('/api/v1/profile').json()['display_name'] == 'Demo'
+
+
+def test_public_samples_allow_only_reader_selects():
+    # The fixture database is disposable. Roll back the role and schema together.
+    script = (Path(__file__).parents[1] / 'demo.sql').read_text(encoding='utf-8')
+    script = script.replace('fitness_demo_reader', 'fitness_test_reader')
+    with engine.connect() as connection:
+        connection.exec_driver_sql(script.split('BEGIN;', 1)[1].split('COMMIT;', 1)[0])
+        connection.execute(text('SET LOCAL ROLE fitness_test_reader'))
+        assert not connection.scalar(
+            text("SELECT has_table_privilege('fitness_demo.samples', 'UPDATE')"))
+        assert not connection.scalar(text("SELECT has_schema_privilege('fitness', 'USAGE')"))
+        assert connection.scalar(text('SELECT count(*) FROM fitness_demo.samples')) == 24

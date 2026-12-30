@@ -137,13 +137,13 @@ explicit search path, owner-row/advisory locks and restricted execute privileges
 Archive-only contributions merge with disjoint live data using sums/counts,
 extrema and timestamps. No averaging of monthly averages occurs.
 
-No application has been deployed publicly. Because Phase 1 has no authentication,
+The editable Phase 1 tracker has no authentication. In that mode,
 anyone who can reach both UI and API can read/change/export all data. Use real
 data only locally or behind an approved infrastructure access boundary. Public
 source code is separate from a public real-data deployment. No paid service or
 cloud resource has been provisioned.
 
-For future hosting, build the Dockerfile, configure a restricted database role
+For private hosting, build the Dockerfile, configure a restricted database role
 with access only to `fitness`, apply reviewed migrations with a backup, seed,
 then deploy one container on an explicitly reviewed free plan. Retain the previous
 image for schema-compatible rollback. Restore to a fresh DB for recovery, never
@@ -151,3 +151,28 @@ automatically overwrite production. Recheck vendor quotas before provisioning;
 sharing a Supabase project also shares its storage/connection limits with poker.
 
 See [SPEC.md](SPEC.md) and [implementation decisions](docs/IMPLEMENTATION.md).
+
+## Read-only public demo
+
+The demo displays four weeks of fictional strength workouts. Dates are offsets
+from today in UTC. The chart and workout list use the same response. No daily
+job, personal profile, retention task or backup import is needed.
+
+1. Use an empty, isolated PostgreSQL database. Apply [demo.sql](backend/demo.sql)
+   once as the database operator. This creates only the demo schema, samples and
+   reader role. Do not run the personal tracker migrations or seed command here.
+2. Set a password for the reader using the interactive psql command
+   `\password fitness_demo_reader`. Store the reader connection URL as
+   `DATABASE_URL` in server secrets. Use TLS for remote connections. Never
+   configure the operator credential on the web service.
+3. Set `PUBLIC_DEMO=true`. Render's automatic `RENDER` variable also forces
+   demo mode. Use the root Dockerfile, Free web instance, manual deployment
+   from reviewed main, and health check `/api/v1/ready`. Verify plan, payment
+   settings, shared quotas and overage behavior first. Stop if $0 is uncertain.
+4. Check `/api/v1/health`, readiness, and the 7/14/28 day filters (3/6/12
+   sessions). Verify a PATCH to a sample set returns 403 and owner exports
+   return 404. Check that the reader cannot write and anonymous database roles
+   lack schema access. Repeat the read checks after restarting.
+5. Suspend public access on any privacy or cost issue. Roll back only to a
+   verified read-only demo image. Older personal tracker builds expose write
+   routes and must never be used for public rollback.

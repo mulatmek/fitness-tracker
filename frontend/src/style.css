@@ -1602,3 +1602,66 @@ details table {
     width: 95vw;
   }
 }
+
+main.demo {
+  max-width: 900px;
+}
+.demo-brand,
+.demo summary,
+.demo-exercise {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.demo-brand,
+.demo-total {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.demo-brand {
+  margin-bottom: 38px;
+}
+.demo-brand svg,
+.demo summary svg {
+  color: var(--accent);
+}
+.demo-brand span {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: normal;
+  background: var(--raised);
+  color: var(--accent);
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+.demo p,
+.demo-exercise span,
+.demo summary span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.demo summary {
+  cursor: pointer;
+  list-style: none;
+}
+.demo summary::-webkit-details-marker {
+  display: none;
+}
+.demo summary span {
+  margin-left: auto;
+}
+.demo details[open] svg {
+  transform: rotate(180deg);
+}
+.demo details,
+.demo-exercise {
+  margin-top: 14px;
+}
+.demo-exercise {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}

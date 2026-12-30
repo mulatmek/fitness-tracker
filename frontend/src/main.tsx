@@ -1,3 +1,4 @@
+import { Demo } from "./demo";
 import { BrowserRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./query";
@@ -48,7 +49,7 @@ function App() {
     data: profile,
     error,
     loading,
-  } = useLoad<Profile>("/profile", revision);
+  } = useLoad<Profile & { demo?: boolean }>("/profile", revision);
   const refresh = () => setRevision((x) => x + 1);
   function navigate(to: string) {
     if (
@@ -77,6 +78,7 @@ function App() {
         <p>Loading your workspace…</p>
       </div>
     );
+  if (profile?.demo) return <Demo />;
   if (!profile)
     return (
       <div className="splash">

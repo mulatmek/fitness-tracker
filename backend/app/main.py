@@ -9,12 +9,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError, OperationalError
 
+from app import demo
 from app.core.config import settings
 from app.core.errors import DomainError
 from app.routes import router
 
 app = FastAPI(title='Fitness Tracker', version='0.1.0')
-app.include_router(router)
+app.include_router(demo.router if settings.public_demo else router)
 logger = logging.getLogger('fitness.requests')
 
 
@@ -32,6 +33,8 @@ def error(request, code, message, status):
 async def request_context(request: Request, call_next):
     request.state.request_id = str(uuid4())
     start = time.monotonic()
+    if settings.public_demo and request.method not in ("GET", "HEAD", "OPTIONS"):
+        return error(request, "read_only", "This demo is read-only.", 403)
     if request.method in ('POST', 'PATCH', 'DELETE', 'PUT'):
         origin = request.headers.get('origin')
         allowed = {str(request.base_url).rstrip('/')}
